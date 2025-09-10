@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Invoice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex h-screen bg-gray-100">
+  <!-- Sidebar -->
+  <aside class="w-64 bg-white shadow-md p-6">
+    <h2 class="text-2xl font-bold mb-8 text-indigo-600">InvoicePro</h2>
+    <nav class="space-y-4">
+      <a href="dashboard.html" class="block px-4 py-2 rounded hover:bg-gray-200">Home</a>
+      <a href="invoice-form.html" class="block px-4 py-2 rounded bg-indigo-100 text-indigo-600 font-medium">Create Invoice</a>
+      <a href="invoice-preview.html" class="block px-4 py-2 rounded hover:bg-gray-200">Invoice Preview</a>
+      <a href="invoices-history.html" class="block px-4 py-2 rounded hover:bg-gray-200">Invoices History</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-8 overflow-y-auto">
+    <header class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold">Create Invoice</h1>
+      <div class="flex items-center space-x-4">
+        <span class="font-medium">Admin</span>
+      </div>
+    </header>
+
+    <form id="invoiceForm" class="bg-white p-6 rounded-lg shadow-md space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block font-medium">Invoice Number</label>
+          <input type="text" name="invoiceNumber" class="w-full border rounded p-2" required>
+        </div>
+        <div>
+          <label class="block font-medium">Invoice Date</label>
+          <input type="date" name="invoiceDate" class="w-full border rounded p-2" required>
+        </div>
+        <div>
+          <label class="block font-medium">Due Date</label>
+          <input type="date" name="dueDate" class="w-full border rounded p-2">
+        </div>
+        <div>
+          <label class="block font-medium">Client Name</label>
+          <input type="text" name="clientName" class="w-full border rounded p-2" required>
+        </div>
+        <div>
+          <label class="block font-medium">Client Email</label>
+          <input type="email" name="clientEmail" class="w-full border rounded p-2" required>
+        </div>
+        <div>
+          <label class="block font-medium">Client Address</label>
+          <textarea name="clientAddress" class="w-full border rounded p-2"></textarea>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-semibold mt-4">Items</h3>
+      <div id="items" class="space-y-2"></div>
+      <button type="button" id="addItem" class="px-4 py-2 bg-green-600 text-white rounded">+ Add Item</button>
+
+      <div>
+        <label class="block font-medium mt-4">Notes</label>
+        <textarea name="notes" class="w-full border rounded p-2"></textarea>
+      </div>
+
+      <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded-lg">Save & Preview</button>
+    </form>
+  </main>
+
+  <script>
+    const itemsContainer = document.getElementById("items");
+    document.getElementById("addItem").addEventListener("click", () => {
+      const div = document.createElement("div");
+      div.classList.add("grid", "grid-cols-4", "gap-2");
+      div.innerHTML = `
+        <input type="text" placeholder="Item Name" class="border p-2 rounded" required>
+        <input type="number" placeholder="Qty" class="border p-2 rounded" required>
+        <input type="number" placeholder="Price" class="border p-2 rounded" required>
+        <input type="text" placeholder="Total" class="border p-2 rounded" readonly>
+      `;
+      itemsContainer.appendChild(div);
+
+      const qty = div.children[1];
+      const price = div.children[2];
+      const total = div.children[3];
+      function update() {
+        total.value = (qty.value * price.value).toFixed(2);
+      }
+      qty.addEventListener("input", update);
+      price.addEventListener("input", update);
+    });
+
+    document.getElementById("invoiceForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const invoice = Object.fromEntries(form.entries());
+
+      const items = [];
+      itemsContainer.querySelectorAll("div").forEach(div => {
+        items.push({
+          name: div.children[0].value,
+          qty: div.children[1].value,
+          price: div.children[2].value,
+          total: div.children[3].value
+        });
+      });
+      invoice.items = items;
+      invoice.total = items.reduce((sum, i) => sum + parseFloat(i.total || 0), 0);
+
+      localStorage.setItem("currentInvoice", JSON.stringify(invoice));
+      window.location.href = "invoice-preview.html";
+    });
+  </script>
+</body>
+</html>

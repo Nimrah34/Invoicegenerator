@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>InvoicePro - Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex h-screen bg-gray-100">
+  <!-- Sidebar -->
+  <aside class="w-64 bg-white shadow-md p-6">
+    <h2 class="text-2xl font-bold mb-8 text-indigo-600">InvoicePro</h2>
+    <nav class="space-y-4">
+      <a href="dashboard.html" class="block px-4 py-2 rounded bg-indigo-100 text-indigo-600 font-medium">Home</a>
+      <a href="invoice-form.html" class="block px-4 py-2 rounded hover:bg-gray-200">Create Invoice</a>
+      <a href="invoice-preview.html" class="block px-4 py-2 rounded hover:bg-gray-200">Invoice Preview</a>
+      <a href="invoices-history.html" class="block px-4 py-2 rounded hover:bg-gray-200">Invoices History</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-8">
+    <header class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold">Dashboard</h1>
+      <div class="flex items-center space-x-4">
+        <span class="font-medium">Admin</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+        <h2 class="text-xl font-semibold mb-2">Welcome to InvoicePro 🎉</h2>
+        <p class="text-gray-600">Easily create, preview, and manage your invoices with a clean dashboard.</p>
+        <a href="invoice-form.html" class="mt-4 inline-block px-6 py-2 bg-indigo-600 text-white rounded-lg">Create Invoice</a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow-md text-center">
+          <h3 class="text-lg font-medium mb-2">Total Invoices</h3>
+          <p id="totalInvoices" class="text-3xl font-bold text-indigo-600">0</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md text-center">
+          <h3 class="text-lg font-medium mb-2">Total Clients</h3>
+          <p id="totalClients" class="text-3xl font-bold text-green-600">0</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md text-center">
+          <h3 class="text-lg font-medium mb-2">Total Revenue</h3>
+          <p id="totalRevenue" class="text-3xl font-bold text-blue-600">$0</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function updateStats() {
+      const invoices = JSON.parse(localStorage.getItem("invoices")) || [];
+      document.getElementById("totalInvoices").textContent = invoices.length;
+      const clients = [...new Set(invoices.map(i => i.clientEmail))];
+      document.getElementById("totalClients").textContent = clients.length;
+      const total = invoices.reduce((sum, inv) => sum + parseFloat(inv.total), 0);
+      document.getElementById("totalRevenue").textContent = "$" + total.toFixed(2);
+    }
+    updateStats();
+  </script>
+</body>
+</html>
